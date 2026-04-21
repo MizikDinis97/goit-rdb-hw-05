@@ -1,0 +1,33 @@
+1)________________________________________________________
+select order_details.*, 
+(select orders.customer_id from orders
+ where orders.id = order_details.order_id) as customer_id
+ from order_details
+
+2)________________________________________________________
+select * from order_details 
+where order_id in 
+(select id from orders where shipper_id = 3);
+3)________________________________________________________
+select temp.order_id, avg(temp.quantity) as avg_quantity
+from (select * from order_details
+where quantity > 10) as temp 
+group by order_id
+4)________________________________________________________
+with temp as (select * from order_details
+where quantity > 10) 
+select order_id, avg(quantity) as avg_quantity
+from temp
+group by order_id;
+5)________________________________________________________
+drop function if exists divide_values;
+delimiter //
+create function divide_values(a float, b float)
+returns float
+deterministic
+begin 
+	return a / b;
+end //
+delimiter ;
+select order_id, product_id, quantity, divide_values(quantity, 2) as divide_quantity
+from order_details;
